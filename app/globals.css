@@ -52,3 +52,50 @@ body {
   border: none !important;
   overflow: visible !important;
 }
+
+.cabasta-marker-cluster {
+  background: rgb(5 150 105 / 0.18);
+  border-radius: 9999px;
+}
+
+.cabasta-marker-cluster div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  margin-top: 4px;
+  border-radius: 9999px;
+  background: #059669;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: system-ui, -apple-system, sans-serif;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.cabasta-marker-cluster--md div {
+  width: 42px;
+  height: 42px;
+  margin-left: 1px;
+  margin-top: 1px;
+  font-size: 14px;
+}
+
+.cabasta-marker-cluster--lg div {
+  width: 48px;
+  height: 48px;
+  margin-left: -2px;
+  margin-top: -2px;
+  font-size: 15px;
+}
+
+.leaflet-popup.cabasta-map-popup .leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.leaflet-popup.cabasta-map-popup .leaflet-popup-tip {
+  box-shadow: none;
+}

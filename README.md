@@ -2,7 +2,9 @@
 
 Discover Spanish public property auctions from the BOE (Boletín Oficial del Estado).
 
-Cabasta imports auction listings, stores them in PostgreSQL, and lets you browse them on a map or in a list with filters.
+Spain’s official auction portal lists hundreds of active property subastas — foreclosures, tax seizures, and other public sales — but finding them on [subastas.boe.es](https://subastas.boe.es) is slow and easy to miss. Cabasta pulls those listings into a searchable database and shows them on an interactive map or in a compact list, with filters for property type, province, and price. Zoom the map to see what’s in your area, open a listing for key details, and jump straight to the official BOE page when you’re ready to bid.
+
+![Cabasta map view](docs/cabasta_screenshot.png)
 
 ## Stack
 

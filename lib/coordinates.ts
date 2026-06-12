@@ -92,6 +92,7 @@ export interface MapProperty {
   province: string;
   type: Property["type"];
   price: number | null;
+  endDate: Date;
   lat: number;
   lng: number;
   approximate: boolean;
@@ -224,7 +225,10 @@ export function getPropertyCoordinates(
 
 export function toMapProperty(
   property: Property & {
-    auction: { startingPrice: { toNumber(): number } } | null;
+    auction: {
+      startingPrice: { toNumber(): number };
+      endDate: Date;
+    } | null;
   },
 ): MapProperty {
   const coordinates = getPropertyCoordinates(property);
@@ -238,6 +242,7 @@ export function toMapProperty(
     price: property.auction
       ? property.auction.startingPrice.toNumber()
       : null,
+    endDate: property.auction?.endDate ?? new Date(),
     lat: coordinates.lat,
     lng: coordinates.lng,
     approximate: coordinates.approximate,

@@ -37,3 +37,11 @@ export function formatAuctionDaysRemaining(
   if (diffDays === 1) return "1 día restante";
   return `${diffDays} días restantes`;
 }
+
+export function formatAuctionDate(value: Date | string): string {
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(value));
+}
