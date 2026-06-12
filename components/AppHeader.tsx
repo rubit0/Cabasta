@@ -5,12 +5,22 @@ interface AppHeaderProps {
   currentView: ViewMode;
   searchParams: Record<string, string | undefined>;
   totalCount?: number;
+  visibleCount?: number;
+}
+
+function formatPropertyCount(totalCount: number, visibleCount?: number) {
+  if (visibleCount !== undefined && visibleCount !== totalCount) {
+    return `${visibleCount} de ${totalCount} propiedades`;
+  }
+
+  return `${totalCount} propiedades`;
 }
 
 export function AppHeader({
   currentView,
   searchParams,
   totalCount,
+  visibleCount,
 }: AppHeaderProps) {
   return (
     <header className="shrink-0 border-b border-zinc-200 bg-white">
@@ -24,7 +34,7 @@ export function AppHeader({
         <div className="flex items-center gap-3">
           {totalCount !== undefined && (
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              {totalCount} propiedades
+              {formatPropertyCount(totalCount, visibleCount)}
             </span>
           )}
           <ViewToggle

@@ -1,69 +1,53 @@
 import Link from "next/link";
-import type { Property, Auction } from "@prisma/client";
+import type { Auction, Property } from "@prisma/client";
+import { AuctionDaysPill } from "@/components/AuctionDaysPill";
+import { PropertyTypeVisual } from "@/components/PropertyTypeVisual";
+import { buildPropertyDetailHref } from "@/lib/home-url";
+import { formatPrice } from "@/lib/property-labels";
 
 type PropertyWithAuction = Property & { auction: Auction | null };
 
-const TYPE_LABELS: Record<Property["type"], string> = {
-  HOUSE: "Casa",
-  APARTMENT: "Piso",
-  LAND: "Terreno",
-  OTHER: "Otro",
-};
-
-const STATUS_LABELS: Record<Auction["status"], string> = {
-  SCHEDULED: "Programada",
-  ACTIVE: "Activa",
-  FINISHED: "Finalizada",
-};
-
-function formatPrice(value: number) {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-export function PropertyCard({ property }: { property: PropertyWithAuction }) {
+export function PropertyCard({
+  property,
+  searchParams = {},
+}: {
+  property: PropertyWithAuction;
+  searchParams?: Record<string, string | undefined>;
+}) {
   const price = property.auction?.startingPrice
     ? Number(property.auction.startingPrice)
     : null;
 
   return (
     <Link
-      href={`/property/${property.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+      href={buildPropertyDetailHref(property.id, searchParams)}
+      className="group flex gap-3 rounded-lg border border-zinc-200 bg-white p-2.5 transition hover:border-emerald-300 hover:shadow-sm"
     >
-      <div className="flex h-40 items-center justify-center bg-gradient-to-br from-emerald-50 to-zinc-100">
-        <span className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          {TYPE_LABELS[property.type]}
-        </span>
-      </div>
+      <PropertyTypeVisual type={property.type} size="xs" />
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="line-clamp-2 text-base font-semibold text-zinc-900 group-hover:text-emerald-700">
+          <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 group-hover:text-emerald-700">
             {property.title}
           </h2>
           {property.auction && (
-            <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
-              {STATUS_LABELS[property.auction.status]}
-            </span>
+            <AuctionDaysPill endDate={property.auction.endDate} />
           )}
         </div>
 
-        <p className="text-sm text-zinc-600">
-          {property.city}, {property.province}
-        </p>
-
-        {price !== null && (
-          <p className="mt-auto text-lg font-bold text-zinc-900">
-            {formatPrice(price)}
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-xs text-zinc-600">
+            {property.city}, {property.province}
           </p>
-        )}
+          {price !== null && (
+            <p className="shrink-0 text-sm font-bold text-zinc-900">
+              {formatPrice(price)}
+            </p>
+          )}
+        </div>
       </div>
     </Link>
   );
 }
 
-export { formatPrice, TYPE_LABELS, STATUS_LABELS };
+export { formatPrice, TYPE_LABELS } from "@/lib/property-labels";

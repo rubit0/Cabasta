@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PropertyDetailOverlay } from "@/components/PropertyDetailOverlay";
 import { PropertyFilters } from "@/components/PropertyFilters";
 import { PropertyListItem } from "@/components/PropertyListItem";
@@ -14,12 +14,14 @@ interface PropertyExplorerProps {
   properties: ExplorerProperty[];
   mapProperties: MapProperty[];
   currentType?: PropertyType;
+  onVisibleCountChange?: (count: number) => void;
 }
 
 export function PropertyExplorer({
   properties,
   mapProperties,
   currentType,
+  onVisibleCountChange,
 }: PropertyExplorerProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -51,6 +53,10 @@ export function PropertyExplorer({
       );
     });
   }, [properties, viewportBounds, coordinatesById]);
+
+  useEffect(() => {
+    onVisibleCountChange?.(visibleProperties.length);
+  }, [visibleProperties.length, onVisibleCountChange]);
 
   const detailProperty = useMemo(
     () => properties.find((property) => property.id === detailId) ?? null,
@@ -85,21 +91,30 @@ export function PropertyExplorer({
     setViewportBounds(bounds);
   }, []);
 
-  const isFilteredByViewport =
-    viewportBounds !== null && visibleProperties.length !== properties.length;
-
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <aside className="flex min-h-0 w-full shrink-0 flex-col overflow-hidden border-b border-zinc-200 bg-white lg:h-full lg:max-w-[420px] lg:min-h-0 lg:w-[380px] lg:border-r lg:border-b-0 xl:w-[420px]">
-        <div className="shrink-0 border-b border-zinc-100 p-4">
-          <div className="mb-4">
-            <p className="text-sm font-semibold text-zinc-900">
-              {isFilteredByViewport
-                ? `${visibleProperties.length} de ${properties.length} resultados`
-                : `${properties.length} resultados`}
-            </p>
-          </div>
+      <div className="relative order-1 min-h-0 flex-[1.35] overflow-hidden lg:order-2 lg:flex-1">
+        <PropertyMap
+          properties={mapProperties}
+          activeId={activeId}
+          focusTarget={focusTarget}
+          onFocusComplete={clearFocusTarget}
+          onSelect={selectFromMap}
+          onOpenDetail={openDetail}
+          onBoundsChange={handleBoundsChange}
+          fullHeight
+        />
 
+        {detailProperty && (
+          <PropertyDetailOverlay
+            property={detailProperty}
+            onClose={closeDetail}
+          />
+        )}
+      </div>
+
+      <aside className="order-2 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-zinc-200 bg-white lg:order-1 lg:h-full lg:max-h-none lg:flex-none lg:max-w-[420px] lg:w-[380px] lg:border-t-0 lg:border-r xl:w-[420px]">
+        <div className="shrink-0 border-b border-zinc-100 p-4">
           <PropertyFilters
             currentType={currentType}
             currentView="map"
@@ -132,26 +147,6 @@ export function PropertyExplorer({
           )}
         </div>
       </aside>
-
-      <div className="relative min-h-0 flex-1 lg:min-h-0">
-        <PropertyMap
-          properties={mapProperties}
-          activeId={activeId}
-          focusTarget={focusTarget}
-          onFocusComplete={clearFocusTarget}
-          onSelect={selectFromMap}
-          onOpenDetail={openDetail}
-          onBoundsChange={handleBoundsChange}
-          fullHeight
-        />
-
-        {detailProperty && (
-          <PropertyDetailOverlay
-            property={detailProperty}
-            onClose={closeDetail}
-          />
-        )}
-      </div>
     </div>
   );
 }

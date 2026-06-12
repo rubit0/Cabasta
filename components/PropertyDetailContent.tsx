@@ -1,9 +1,6 @@
-import {
-  formatPrice,
-  STATUS_LABELS,
-  TYPE_LABELS,
-} from "@/components/PropertyCard";
+import { PropertyTypeBadge } from "@/components/PropertyTypeVisual";
 import type { ExplorerProperty } from "@/lib/explorer-types";
+import { formatPrice } from "@/lib/property-labels";
 
 function formatDate(value: Date | string) {
   return new Intl.DateTimeFormat("es-ES", {
@@ -24,14 +21,7 @@ export function PropertyDetailContent({
     <>
       <div className="border-b border-zinc-100 bg-gradient-to-r from-emerald-50 to-zinc-50 px-5 py-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-emerald-700 shadow-sm">
-            {TYPE_LABELS[property.type]}
-          </span>
-          {auction && (
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-600 shadow-sm">
-              {STATUS_LABELS[auction.status]}
-            </span>
-          )}
+          <PropertyTypeBadge type={property.type} />
         </div>
         <h2 className="text-xl font-bold text-zinc-900">{property.title}</h2>
         <p className="mt-2 text-sm text-zinc-600">

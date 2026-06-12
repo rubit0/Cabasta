@@ -1,3 +1,4 @@
+import { isAuctionExpired } from "@/lib/auction";
 import type {
   NormalizedAuction,
   NormalizedListing,
@@ -86,9 +87,9 @@ export function deriveAuctionStatus(
   endDate: Date,
   now = new Date(),
 ): NormalizedAuction["status"] {
+  if (isAuctionExpired(endDate, now)) return "FINISHED";
   if (now < startDate) return "SCHEDULED";
-  if (now <= endDate) return "ACTIVE";
-  return "FINISHED";
+  return "ACTIVE";
 }
 
 export function normalizeAuctionData(

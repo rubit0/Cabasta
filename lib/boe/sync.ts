@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { isAuctionExpired } from "@/lib/auction";
 import { collectAllListings } from "@/lib/boe/collectListings";
 import { DEFAULT_PAGE_SIZE, sleep } from "@/lib/boe/constants";
 import { fetchAuctionDetail } from "@/lib/boe/fetchAuctionDetail";
@@ -60,10 +61,10 @@ async function upsertListing(
 async function processListing(
   listing: BoeListingPreview,
   updateExisting: boolean,
-): Promise<"created" | "updated" | "skipped"> {
+): Promise<"created" | "updated" | "skipped" | "removed"> {
   const existing = await prisma.auction.findUnique({
     where: { boeReference: listing.idSub },
-    select: { id: true },
+    select: { propertyId: true },
   });
 
   if (existing && !updateExisting) {
@@ -86,8 +87,41 @@ async function processListing(
     return "skipped";
   }
 
+  if (isAuctionExpired(normalized.auction.endDate)) {
+    if (existing) {
+      await prisma.property.delete({ where: { id: existing.propertyId } });
+      return "removed";
+    }
+    return "skipped";
+  }
+
+  if (existing && !updateExisting) {
+    return "skipped";
+  }
+
   await upsertListing(normalized);
   return existing ? "updated" : "created";
+}
+
+async function removeExpiredListings(now = new Date()): Promise<number> {
+  const expired = await prisma.property.findMany({
+    where: {
+      auction: {
+        endDate: { lt: now },
+      },
+    },
+    select: { id: true },
+  });
+
+  if (expired.length === 0) {
+    return 0;
+  }
+
+  const result = await prisma.property.deleteMany({
+    where: { id: { in: expired.map((item) => item.id) } },
+  });
+
+  return result.count;
 }
 
 async function removeStaleListings(activeReferences: Set<string>): Promise<number> {
@@ -135,6 +169,7 @@ async function runIncrementalSync(
   created: number;
   updated: number;
   skipped: number;
+  removed: number;
   pagesProcessed: number;
   totalAvailable: number | null;
   errors: string[];
@@ -144,6 +179,7 @@ async function runIncrementalSync(
   let created = 0;
   let updated = 0;
   let skipped = 0;
+  let removed = 0;
   let discovered = 0;
   let pagesProcessed = 0;
   let totalAvailable: number | null = null;
@@ -182,6 +218,7 @@ async function runIncrementalSync(
         if (result === "created") created += 1;
         if (result === "updated") updated += 1;
         if (result === "skipped") skipped += 1;
+        if (result === "removed") removed += 1;
         processed += 1;
       } catch (error) {
         errors.push(
@@ -205,6 +242,7 @@ async function runIncrementalSync(
     created,
     updated,
     skipped,
+    removed,
     pagesProcessed,
     totalAvailable,
     errors,
@@ -223,6 +261,7 @@ async function runFullSync(
   created: number;
   updated: number;
   skipped: number;
+  removed: number;
   pagesProcessed: number;
   totalAvailable: number | null;
   errors: string[];
@@ -240,6 +279,7 @@ async function runFullSync(
   let created = 0;
   let updated = 0;
   let skipped = 0;
+  let removed = 0;
 
   for (const listing of listings) {
     try {
@@ -247,6 +287,7 @@ async function runFullSync(
       if (result === "created") created += 1;
       if (result === "updated") updated += 1;
       if (result === "skipped") skipped += 1;
+      if (result === "removed") removed += 1;
     } catch (error) {
       errors.push(
         `${listing.idSub}: ${error instanceof Error ? error.message : "Unknown error"}`,
@@ -263,6 +304,7 @@ async function runFullSync(
     created,
     updated,
     skipped,
+    removed,
     pagesProcessed,
     totalAvailable,
     errors,
@@ -311,9 +353,10 @@ export async function syncBoeAuctions(
           requestDelayMs,
         });
 
-    let removed = 0;
+    let removed = result.removed + (await removeExpiredListings());
+
     if (reconcile) {
-      removed = await removeStaleListings(result.activeReferences);
+      removed += await removeStaleListings(result.activeReferences);
     }
 
     await prisma.sourceSync.update({

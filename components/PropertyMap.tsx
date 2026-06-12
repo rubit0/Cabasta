@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { MapProperty, MapViewportBounds } from "@/lib/coordinates";
-import { formatPrice, TYPE_LABELS } from "@/components/PropertyCard";
+import { formatPrice, TYPE_LABELS } from "@/lib/property-labels";
 
 interface PropertyMapProps {
   properties: MapProperty[];
@@ -256,7 +256,7 @@ export function PropertyMap({
             <p style="margin:4px 0 0;font-size:12px;color:#52525b;">${property.city}, ${property.province}</p>
             ${priceLine}
             ${approximateLine}
-            <button type="button" data-open-detail data-property-id="${property.id}" style="display:inline-block;margin-top:8px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#059669;cursor:pointer;">Ver detalle</button>
+            <button type="button" data-open-detail data-property-id="${property.id}" style="display:block;width:100%;margin-top:12px;padding:10px 14px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:13px;font-weight:600;font-family:system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.12);">Ver detalle</button>
           </div>
         `,
           { autoPan: false },

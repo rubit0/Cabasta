@@ -1,6 +1,6 @@
 import { AppHeader } from "@/components/AppHeader";
+import { MapViewShell } from "@/components/MapViewShell";
 import { PropertyCard } from "@/components/PropertyCard";
-import { PropertyExplorer } from "@/components/PropertyExplorer";
 import { PropertyFilters } from "@/components/PropertyFilters";
 import { toMapProperty } from "@/lib/coordinates";
 import {
@@ -48,14 +48,14 @@ export default async function Home({ searchParams }: HomePageProps) {
 
   if (isGridView) {
     return (
-      <div className="min-h-full bg-zinc-50">
+      <div className="fixed inset-0 flex flex-col overflow-hidden bg-zinc-50">
         <AppHeader
           currentView="grid"
           searchParams={params}
           totalCount={properties.length}
         />
 
-        <main className="mx-auto max-w-6xl px-4 py-8">
+        <main className="mx-auto min-h-0 w-full max-w-6xl flex-1 overflow-y-auto overscroll-contain px-4 py-8">
           <section className="mb-8">
             <PropertyFilters
               provinces={provinces}
@@ -71,9 +71,13 @@ export default async function Home({ searchParams }: HomePageProps) {
               </p>
             </div>
           ) : (
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="flex flex-col gap-2">
               {properties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  searchParams={params}
+                />
               ))}
             </section>
           )}
@@ -83,30 +87,35 @@ export default async function Home({ searchParams }: HomePageProps) {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-zinc-100">
-      <AppHeader currentView="map" searchParams={params} />
-
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-zinc-100">
       {properties.length === 0 ? (
-        <main className="mx-auto w-full max-w-lg flex-1 p-8">
-          <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-            <p className="mb-6 text-zinc-600">
-              No hay propiedades con estos filtros.
-            </p>
-            <PropertyFilters
-              currentType={filters.type}
-              currentView="map"
-              variant="sidebar"
-            />
-          </div>
-        </main>
+        <>
+          <AppHeader
+            currentView="map"
+            searchParams={params}
+            totalCount={properties.length}
+          />
+          <main className="mx-auto min-h-0 w-full max-w-lg flex-1 overflow-hidden p-8">
+            <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center">
+              <p className="mb-6 text-zinc-600">
+                No hay propiedades con estos filtros.
+              </p>
+              <PropertyFilters
+                currentType={filters.type}
+                currentView="map"
+                variant="sidebar"
+              />
+            </div>
+          </main>
+        </>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <PropertyExplorer
+        <MapViewShell
+          searchParams={params}
+          totalCount={properties.length}
           properties={explorerProperties}
           mapProperties={mapProperties}
           currentType={filters.type}
         />
-        </div>
       )}
     </div>
   );
