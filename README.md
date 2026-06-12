@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cabasta
 
-## Getting Started
+Discover Spanish public property auctions from the BOE (Boletín Oficial del Estado).
 
-First, run the development server:
+Cabasta imports auction listings, stores them in PostgreSQL, and lets you browse them on a map or in a list with filters.
+
+## Stack
+
+- Next.js 16 (App Router)
+- TypeScript, Tailwind CSS 4
+- Prisma 6 + PostgreSQL (Neon)
+- Leaflet for the map view
+
+## Getting started
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment
+
+Copy the example env file and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+
+- `DATABASE_URL` — Neon PostgreSQL connection string
+- `CRON_SECRET` — random string used to protect the daily sync cron route in production
+
+### 3. Set up the database
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+### 4. Import BOE listings (optional)
+
+```bash
+npm run sync:boe:daily
+```
+
+### 5. Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm run db:migrate` | Run Prisma migrations |
+| `npm run db:seed` | Seed sample data |
+| `npm run sync:boe` | Incremental BOE sync |
+| `npm run sync:boe:daily` | Full sync with reconcile |
 
-## Learn More
+## Deploying (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+1. Connect this repository to Vercel.
+2. Set `DATABASE_URL` and `CRON_SECRET` in the project environment variables.
+3. Deploy — `postinstall` runs `prisma generate` automatically.
+4. Run migrations against your production database after the first deploy.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The daily sync runs via Vercel Cron at 06:00 UTC (`/api/cron/sync-boe`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` — pages and API routes
+- `components/` — UI (map explorer, filters, detail overlay)
+- `lib/boe/` — BOE scraping and sync pipeline
+- `lib/coordinates.ts` — map coordinates and viewport helpers
+- `prisma/` — schema, migrations, seed data
